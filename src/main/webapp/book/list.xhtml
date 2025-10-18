@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>Danh sách sách</title>
+    <style>
+        body {
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .ui-datatable .ui-datatable-header {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</h:head>
+<h:body>
+    <h:form id="frm">
+        <p:growl id="growl" showDetail="true" life="3000"/>
+
+        <div class="header-section">
+            <h2 style="margin: 0; color: #333;">📋 Danh sách sách</h2>
+            <div>
+                <p:commandButton value="➕ Thêm mới"
+                                 icon="pi pi-plus"
+                                 styleClass="ui-button-success"
+                                 action="#{bookBean.prepareCreate}"
+                                 onclick="PF('dlg').show()"
+                                 update=":frm:dlg"
+                                 process="@this"/>
+                <p:spacer width="10"/>
+                <p:link outcome="/book/overview.xhtml" 
+                        value="Overview" 
+                        styleClass="ui-button ui-button-info"/>
+                <p:spacer width="10"/>
+                <p:link outcome="/index.xhtml" 
+                        value="🏠 Trang chủ" 
+                        styleClass="ui-button ui-button-secondary"/>
+            </div>
+        </div>
+
+        <p:dataTable id="tbl" 
+                     value="#{bookBean.all}" 
+                     var="b"
+                     paginator="true" 
+                     rows="10" 
+                     rowKey="#{b.id}"
+                     emptyMessage="Chưa có dữ liệu"
+                     styleClass="ui-datatable-striped"
+                     paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                     rowsPerPageTemplate="5,10,15">
+            
+            <p:column headerText="ID" style="width:80px; text-align: center;">
+                <h:outputText value="#{b.id}"/>
+            </p:column>
+            
+            <p:column headerText="Bìa" style="width:100px; text-align: center;">
+                <p:graphicImage value="#{b.coverUrl}" width="50" height="70" 
+                               style="border-radius: 4px; object-fit: cover;"/>
+            </p:column>
+            
+            <p:column headerText="Tiêu đề" sortBy="#{b.title}">
+                <h:outputText value="#{b.title}"/>
+            </p:column>
+            
+            <p:column headerText="Tác giả" sortBy="#{b.author}">
+                <h:outputText value="#{b.author}"/>
+            </p:column>
+            
+            <p:column headerText="Danh mục" sortBy="#{b.category}" style="width:120px;">
+                <p:tag value="#{b.category}" severity="info"/>
+            </p:column>
+            
+            <p:column headerText="Giá" style="width:130px; text-align: right;">
+                <h:outputText value="#{b.price}">
+                    <f:convertNumber type="currency" currencySymbol="₫" groupingUsed="true"/>
+                </h:outputText>
+            </p:column>
+            
+            <p:column headerText="Hành động" style="width:200px; text-align: center;">
+                <p:commandButton icon="pi pi-pencil" 
+                                 title="Sửa"
+                                 styleClass="ui-button-warning"
+                                 action="#{bookBean.setBook(b)}"
+                                 update=":frm:dlg"
+                                 oncomplete="PF('dlg').show()"
+                                 process="@this">
+                    <f:setPropertyActionListener target="#{bookBean.book}" value="#{b}"/>
+                </p:commandButton>
+                
+                <p:spacer width="8"/>
+                
+                <p:commandButton icon="pi pi-trash" 
+                                 title="Xóa"
+                                 styleClass="ui-button-danger"
+                                 process="@this"
+                                 update=":frm:tbl :frm:growl"
+                                 actionListener="#{bookBean.delete(b.id)}">
+                    <p:confirm header="Xác nhận xóa" 
+                              message="Bạn có chắc muốn xóa sách '#{b.title}'?"
+                              icon="pi pi-exclamation-triangle"/>
+                </p:commandButton>
+            </p:column>
+        </p:dataTable>
+
+        <!-- Dialog Form -->
+        <p:dialog id="dlg" 
+                  widgetVar="dlg" 
+                  header="#{bookBean.book.id == null ? '➕ Thêm sách mới' : '✏️ Sửa sách'}" 
+                  modal="true" 
+                  width="600"
+                  closeOnEscape="true">
+            
+            <p:panelGrid columns="2" styleClass="ui-panelgrid-blank" style="width: 100%;">
+                <p:outputLabel for="title" value="Tiêu đề *"/>
+                <p:inputText id="title" 
+                            value="#{bookBean.book.title}" 
+                            required="true"
+                            style="width: 100%;"/>
+
+                <p:outputLabel for="author" value="Tác giả *"/>
+                <p:inputText id="author" 
+                            value="#{bookBean.book.author}" 
+                            required="true"
+                            style="width: 100%;"/>
+
+                <p:outputLabel for="category" value="Danh mục"/>
+                <p:selectOneMenu id="category" 
+                                value="#{bookBean.book.category}" 
+                                style="width: 100%;">
+                    <f:selectItem itemLabel="(Chọn danh mục)" itemValue=""/>
+                    <f:selectItem itemLabel="Fiction" itemValue="Fiction"/>
+                    <f:selectItem itemLabel="Non-Fiction" itemValue="Non-Fiction"/>
+                    <f:selectItem itemLabel="Programming" itemValue="Programming"/>
+                    <f:selectItem itemLabel="Business" itemValue="Business"/>
+                    <f:selectItem itemLabel="Sci-Fi" itemValue="Sci-Fi"/>
+                    <f:selectItem itemLabel="History" itemValue="History"/>
+                </p:selectOneMenu>
+
+                <p:outputLabel for="price" value="Giá (VNĐ)"/>
+                <p:inputNumber id="price" 
+                              value="#{bookBean.book.price}" 
+                              symbol=" ₫" 
+                              thousandSeparator="," 
+                              decimalSeparator="."
+                              style="width: 100%;"/>
+
+                <p:outputLabel for="cover" value="URL ảnh bìa"/>
+                <p:inputText id="cover" 
+                            value="#{bookBean.book.coverUrl}"
+                            placeholder="https://example.com/image.jpg"
+                            style="width: 100%;"/>
+            </p:panelGrid>
+
+            <f:facet name="footer">
+                <p:commandButton value="💾 Lưu" 
+                                icon="pi pi-check"
+                                actionListener="#{bookBean.save}"
+                                update=":frm:tbl :frm:growl"
+                                oncomplete="PF('dlg').hide()"
+                                styleClass="ui-button-success"/>
+                
+                <p:commandButton value="Hủy" 
+                                icon="pi pi-times"
+                                onclick="PF('dlg').hide()" 
+                                type="button"
+                                styleClass="ui-button-secondary"/>
+            </f:facet>
+        </p:dialog>
+
+        <!-- Confirm Dialog -->
+        <p:confirmDialog global="true" widgetVar="confirmDialog">
+            <p:commandButton value="Đồng ý" 
+                            type="button" 
+                            styleClass="ui-confirmdialog-yes ui-button-danger"/>
+            <p:commandButton value="Hủy" 
+                            type="button" 
+                            styleClass="ui-confirmdialog-no ui-button-secondary"/>
+        </p:confirmDialog>
+    </h:form>
+</h:body>
+</html>

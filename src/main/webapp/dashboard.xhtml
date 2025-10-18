@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>Dashboard - Analytics</title>
+    <style>
+        body {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+        }
+        .kpi-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .kpi-label {
+            color: #666;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .chart-panel {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .chart-panel h3 {
+            margin: 0 0 20px 0;
+            color: #333;
+            font-size: 20px;
+        }
+    </style>
+</h:head>
+<h:body>
+    <div class="dashboard-container">
+        <h:form id="frm">
+            <p:growl id="growl" showDetail="true"/>
+
+            <!-- Header -->
+            <div class="header-section">
+                <div>
+                    <h1 style="margin: 0; color: #333;">📊 Dashboard - Analytics</h1>
+                    <p style="margin: 5px 0 0 0; color: #666;">Thống kê và phân tích dữ liệu sách</p>
+                </div>
+                <div>
+                    <p:link outcome="/book/overview.xhtml" 
+                            value="📚 Overview" 
+                            styleClass="ui-button ui-button-success"
+                            style="margin-right: 10px;"/>
+                    <p:link outcome="/book/list.xhtml" 
+                            value="📋 Danh sách" 
+                            styleClass="ui-button ui-button-info"
+                            style="margin-right: 10px;"/>
+                    <p:link outcome="/index.xhtml" 
+                            value="🏠 Trang chủ" 
+                            styleClass="ui-button ui-button-secondary"/>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="p-grid" style="margin-bottom: 20px;">
+                <div class="p-col-12 p-md-3">
+                    <div class="kpi-card" style="border-top: 4px solid #667eea;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">📚</div>
+                        <div class="kpi-value" style="color: #667eea;">#{analyticsBean.totalBooks}</div>
+                        <div class="kpi-label">Tổng số sách</div>
+                    </div>
+                </div>
+                <div class="p-col-12 p-md-3">
+                    <div class="kpi-card" style="border-top: 4px solid #f5576c;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">✍️</div>
+                        <div class="kpi-value" style="color: #f5576c;">#{analyticsBean.totalAuthors}</div>
+                        <div class="kpi-label">Số tác giả</div>
+                    </div>
+                </div>
+                <div class="p-col-12 p-md-3">
+                    <div class="kpi-card" style="border-top: 4px solid #00f2fe;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">💰</div>
+                        <div class="kpi-value" style="color: #00f2fe;">
+                            <h:outputText value="#{analyticsBean.avgPrice}">
+                                <f:convertNumber type="number" maxFractionDigits="0" groupingUsed="true"/>
+                            </h:outputText>₫
+                        </div>
+                        <div class="kpi-label">Giá trung bình</div>
+                    </div>
+                </div>
+                <div class="p-col-12 p-md-3">
+                    <div class="kpi-card" style="border-top: 4px solid #fee140;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">🏆</div>
+                        <div class="kpi-value" style="color: #fa709a; font-size: 24px;">
+                            #{analyticsBean.topCategory}
+                        </div>
+                        <div class="kpi-label">Danh mục nổi bật</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="p-grid">
+                <div class="p-col-12 p-md-5">
+                    <div class="chart-panel">
+                        <h3>📊 Tỉ trọng theo danh mục</h3>
+                        <p:chart type="pie" 
+                                model="#{analyticsBean.categoryPie}" 
+                                style="width:100%; height:400px;"
+                                responsive="true"/>
+                        <p style="text-align: center; color: #666; margin-top: 15px;">
+                            Biểu đồ phân bố sách theo từng danh mục
+                        </p>
+                    </div>
+                </div>
+                <div class="p-col-12 p-md-7">
+                    <div class="chart-panel">
+                        <h3>💵 Phân bố theo khoảng giá (VNĐ)</h3>
+                        <p:chart type="bar" 
+                                model="#{analyticsBean.priceBar}" 
+                                style="width:100%; height:400px;"
+                                responsive="true"/>
+                        <p style="text-align: center; color: #666; margin-top: 15px;">
+                            Số lượng sách phân bố theo các mức giá khác nhau
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Summary -->
+            <div class="chart-panel" style="margin-top: 20px;">
+                <h3>📈 Thống kê chi tiết</h3>
+                <p:dataTable value="#{bookBean.all}" var="b" 
+                            paginator="true" rows="5"
+                            emptyMessage="Không có dữ liệu"
+                            styleClass="ui-datatable-striped">
+                    <f:facet name="header">
+                        Top sách theo giá
+                    </f:facet>
+                    
+                    <p:column headerText="Tiêu đề" sortBy="#{b.title}">
+                        <b>#{b.title}</b>
+                    </p:column>
+                    <p:column headerText="Tác giả" sortBy="#{b.author}">
+                        #{b.author}
+                    </p:column>
+                    <p:column headerText="Danh mục">
+                        <p:tag value="#{b.category}" severity="info"/>
+                    </p:column>
+                    <p:column headerText="Giá" sortBy="#{b.price}" style="text-align: right;">
+                        <h:outputText value="#{b.price}" style="font-weight: bold; color: #667eea;">
+                            <f:convertNumber type="currency" currencySymbol="₫" groupingUsed="true"/>
+                        </h:outputText>
+                    </p:column>
+                </p:dataTable>
+            </div>
+
+            <!-- Footer Info -->
+            <div style="background: white; border-radius: 10px; padding: 20px; margin-top: 20px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                <p style="margin: 0; color: #666;">
+                    📊 Dashboard được tạo bằng <b>PrimeFaces Charts</b> | 
+                    Dữ liệu cập nhật: #{analyticsBean.totalBooks} sách
+                </p>
+            </div>
+        </h:form>
+    </div>
+</h:body>
+</html>
